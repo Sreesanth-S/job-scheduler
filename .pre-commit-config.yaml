@@ -1,0 +1,48 @@
+# Checks that run before every commit. Turn them on once: pre-commit install
+# GitHub Actions runs them again, because a local check can be skipped.
+
+minimum_pre_commit_version: "4.0.0"
+
+# Files written by OpenSpec. We do not edit or reformat them.
+exclude: ^(\.agents|\.claude)/skills/
+
+repos:
+  - repo: local
+    hooks:
+      - id: no-env-files
+        name: block .env files
+        entry: Do not commit .env files. Put example values in .env.example instead.
+        language: fail
+        files: (^|/)\.env(\..+)?$
+        exclude: (^|/)\.env\.example$
+
+  # Passwords, keys and tokens, including those typed inside code
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: no-commit-to-branch
+        args: [--branch, main]
+      - id: check-added-large-files
+        args: [--maxkb=1000]
+        exclude: (^|/)(uv\.lock|package-lock\.json)$
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-json
+        # These two allow comments, which strict JSON does not
+        exclude: (^|/)(tsconfig.*\.json|\.vscode/.*\.json)$
+      - id: check-yaml
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format

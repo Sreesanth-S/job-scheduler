@@ -1,0 +1,27 @@
+schema: spec-driven
+
+context: |
+  Read docs/brief.md for scope and docs/architecture.md for the agreed
+  components, job states, data and API before writing any artifact.
+  The team is three student developers: AI, Backend and DevOps, Frontend.
+  Feature freeze is 8 February 2027.
+
+rules:
+  proposal:
+    - State what is not included
+  design:
+    - List any change needed to docs/architecture.md
+  tasks:
+    - Give each task group one owner (AI, Backend and DevOps, or Frontend),
+      except a final integration group
+    - Name the scenarios each task covers, so that their tests can be written
+      first
+
+operations:
+  apply:
+    guidance:
+      - Follow the test-driven steps in AGENTS.md, one scenario at a time
+      - Run each new test and show that it fails before writing the code that
+        passes it
+      - Do not edit a test while making it pass
+skillsScope: project

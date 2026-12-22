@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Web
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Data and models: too large for Git. Keep the README that says how to get them
+/ml/data/*
+!/ml/data/README.md
+/ml/models/*
+!/ml/models/README.md
+
+# Large per-job simulator output. Summaries are committed
+/simulation/results/**/jobs*.csv
+
+# Logs, editors and operating systems
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+desktop.ini
