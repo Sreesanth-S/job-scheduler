@@ -1,25 +1,31 @@
 # Architecture
 
-This file is the contract between AI, backend and frontend. Change it only through an approved OpenSpec change.
+This is our high-level design (HLD), and the contract between AI, backend and frontend. The detailed design of each feature is in the `design.md` of its OpenSpec change.
+
+Change it only through an approved OpenSpec change.
 
 ## Components
 
-```
-Web app (React)
-    |  HTTP
-API (FastAPI)
-    |
-PostgreSQL
-    |
-Scheduler service ---- Scheduler core (which job, which node)
-    |                       |
-    |                  Runtime predictor (scikit-learn model file)
-Executor
-    |-- Local: pretend nodes, real clock (development)
-    |-- Kubernetes: real containers (demo)
+```mermaid
+flowchart TB
+    user([User]) --> web["Web app<br/>React"]
+    web -->|HTTP| api["API<br/>FastAPI"]
+    api --> db[("PostgreSQL<br/>jobs and nodes")]
+    sched["Scheduler service"] --> db
+    sched --> core["Scheduler core<br/>which job, which node"]
+    sched --> exec{{"Executor"}}
+    exec --> local["Local executor<br/>pretend nodes"]
+    exec -.-> k8s["Kubernetes executor<br/>real containers"]
+    sched -.-> pred["Runtime predictor<br/>scikit-learn"]
+    prom["Prometheus"] -.->|collects metrics| api
+    prom -.->|collects metrics| sched
 
-Simulator (results): scheduler core + pretend nodes + virtual clock
+    sim["Simulator<br/>virtual clock"] -.-> core
+    sim -.-> pred
+    sim -.-> results[/"Result files"/]
 ```
+
+Arrows point from the part that starts the call. Solid arrows come with the first two changes; dashed arrows come later. The API and the scheduler never call each other. They share only the database, so one can restart without the other.
 
 | Component | Folder | Job |
 |---|---|---|
@@ -43,7 +49,72 @@ Simulator (results): scheduler core + pretend nodes + virtual clock
 7. Every user can see every job. `submitted_by` shows whose it is.
 8. All times are stored and sent in UTC, in ISO 8601 format.
 
+## How a job flows
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Web as Web app
+    participant API
+    participant DB as PostgreSQL
+    participant Sched as Scheduler
+    participant Node as Executor and node
+
+    User->>Web: Submit job
+    Web->>API: POST /jobs
+    API->>API: Validate
+    API->>DB: Save as QUEUED
+    API-->>Web: 201 with job id
+
+    loop Every second
+        Sched->>Node: Any news?
+        Node-->>Sched: Started, succeeded or failed
+        Sched->>DB: Save new states
+        Sched->>DB: Read queue and free capacity
+        Sched->>Sched: Choose job and node
+        Sched->>DB: Save as SCHEDULED, attempts + 1
+        Sched->>Node: Start job
+    end
+
+    loop Every 3 seconds
+        Web->>API: GET /jobs/{id}
+        API->>DB: Read job
+        API-->>Web: Current status
+    end
+
+    opt Worker is lost
+        Sched->>Node: Notice that the node is not ready
+        alt Attempts remain
+            Sched->>DB: Back to QUEUED
+        else No attempts remain
+            Sched->>DB: FAILED, worker lost
+        end
+    end
+```
+
+The scheduler saves its decision before it starts the job. If it crashes in between, the job is recovered after a restart instead of being forgotten.
+
 ## Job states
+
+```mermaid
+stateDiagram-v2
+    [*] --> QUEUED: submitted
+    QUEUED --> SCHEDULED: node chosen
+    SCHEDULED --> RUNNING: started
+    RUNNING --> SUCCEEDED: finished
+    SCHEDULED --> FAILED: cannot start
+    RUNNING --> FAILED: ended with an error
+    SCHEDULED --> QUEUED: worker lost
+    RUNNING --> QUEUED: worker lost
+    QUEUED --> CANCELLED: cancelled
+    SCHEDULED --> CANCELLED: cancelled
+    RUNNING --> CANCELLED: cancelled
+    SUCCEEDED --> [*]
+    FAILED --> [*]
+    CANCELLED --> [*]
+```
+
+A job whose worker is lost goes to FAILED instead of QUEUED when no attempts remain. The table has the exact rules.
 
 | From | To | When |
 |---|---|---|
@@ -132,6 +203,35 @@ Shared rules, so the comparison is fair:
 
 FIFO and Round Robin differ only in node choice, so expect their wait times to be close. The larger differences should come from job order.
 
+## Deployment
+
+Everything runs on one laptop. There is no cloud deployment.
+
+```mermaid
+flowchart LR
+    browser([Browser]) --> web
+    subgraph laptop["Laptop"]
+        subgraph compose["Docker Compose: development and demo"]
+            web["Web app"] --> api["API"]
+            api --> db[("PostgreSQL")]
+            sched["Scheduler service"] --> db
+            prom["Prometheus"]
+        end
+        subgraph kind["kind cluster: demo only"]
+            cp["Control plane"] --> w1["Worker 1"]
+            cp --> w2["Worker 2"]
+            cp --> w3["Worker 3"]
+        end
+        sched -->|Kubernetes API| cp
+    end
+```
+
+- **Development** uses only Docker Compose, with the local executor. Nobody needs Kubernetes to work on the API or web app.
+- **The demo** adds the kind cluster and switches the scheduler to the Kubernetes executor through a setting.
+- **The simulator and model training** run from the command line and need neither.
+
+Keeping the scheduler outside the cluster is our starting choice. Confirm it in the Kubernetes trial.
+
 ## Kubernetes notes
 
 - Use kind with one control-plane node and three workers.
@@ -139,3 +239,35 @@ FIFO and Round Robin differ only in node choice, so expect their wait times to b
 - Create each job on the node our scheduler chose, with `backoffLimit: 0`, so that Kubernetes does not retry behind our back.
 - Kubernetes takes minutes to evict jobs from a lost node by default. Our scheduler watches node readiness and requeues the job itself.
 - Before requeueing, delete the old Kubernetes job so it cannot run twice if the node returns.
+
+## Quality targets
+
+| Area | Target | Checked by |
+|---|---|---|
+| Speed | A job starts within 5 seconds when a node has room | Test in `add-fifo-scheduling` |
+| Speed | Open pages show a change within 5 seconds | Web tests |
+| Size | A few hundred queued jobs and a few thousand in total | Not built for more |
+| Correctness | A node never holds more than its capacity | Test with 1,000 random queues |
+| Correctness | Two schedulers never start the same job | Test in `add-fifo-scheduling` |
+| Reliability | No job is lost when the scheduler restarts | Test in `add-fifo-scheduling` |
+| Reliability | A job on a lost worker runs again, up to 3 attempts | `add-worker-failure-recovery`, and the live demo |
+| Repeatability | The same workload, seed and strategy give the same result | Simulator test |
+| Security | Users can run only approved templates | API test |
+| Security | Services listen only on the laptop until login exists | Review |
+| Security | No passwords or keys in Git | Commit checks and GitHub |
+
+We do not promise high availability. If the laptop or the database stops, the system stops.
+
+## Why we chose this
+
+| Choice | Instead of | Why |
+|---|---|---|
+| Our own scheduler | The scheduler built into Kubernetes | Kubernetes places work by requested resources and does not use predicted runtime. Our project is about testing that idea. Kubernetes still runs the containers |
+| Simulator for results | Measuring on the cluster | Hundreds of runs, exactly repeatable. Three workers sharing one laptop would disturb each other |
+| PostgreSQL as the queue | Redis, RabbitMQ or Kafka | One system to run. Job state and queue can never disagree, and the size is small |
+| Separate API and scheduler | One program | Each can restart alone, and there can be only one active scheduler |
+| Checking every second | Reacting to events | Simple, easy to test and fast enough for the 5-second target |
+| scikit-learn | TensorFlow | Suits small tables of job facts, trains quickly and is easier to explain |
+| FastAPI | Django or Flask | Checks requests and generates the API contract for us. Same language as the ML code |
+| React with TypeScript | Plain JavaScript | Types generated from the contract catch mistakes early |
+| kind | A cloud cluster | Free, works offline and can be recreated in minutes |
