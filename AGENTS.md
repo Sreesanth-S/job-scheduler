@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-Before any work, read `docs/brief.md`, `docs/architecture.md` and `docs/conventions.md`. For web work, also read `docs/design-system.md` and `docs/screens.md`.
+Before any work, read `docs/brief.md`, `docs/architecture.md` and `docs/conventions.md`. For web work, also read `docs/design-system.md` and `docs/screens.md`. For simulation and ML work, also read `docs/experiments.md` and `docs/dataset.md`.
 
 ## Stack
 
@@ -50,7 +50,7 @@ openspec                  Specs and changes
 Write the test before the code, one scenario at a time:
 
 1. **Pick** one scenario from the spec.
-2. **Red:** write its test from the spec, not from existing code. Run it and see it fail because the behaviour is missing, not because of a typo or import error. Commit it.
+2. **Red:** write its test from the spec, not from existing code. Run it and see it fail because the behaviour is missing, not because of a typo or import error. Commit the failing test on its own for the scheduler core, the simulator, measures and formulas, job state changes, retries and recovery. For other work, the test and its code may share a commit.
 3. **Stop** for a person to read the test, if one is working with you.
 4. **Green:** write the least code that makes it pass. Do not change the test. Run all tests of that package. Commit.
 5. **Tidy:** improve the code while the tests stay green.

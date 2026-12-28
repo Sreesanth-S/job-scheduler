@@ -69,7 +69,7 @@ The system SHALL settle every job that was SCHEDULED or RUNNING on a local node 
 
 #### Scenario: Attempts remain
 - **WHEN** the scheduler restarts and an interrupted job has used fewer than its maximum attempts
-- **THEN** the job returns to QUEUED, keeps its original submission time, and runs again
+- **THEN** the job returns to QUEUED with no start time, keeps its original submission time, and runs again
 
 #### Scenario: No attempts remain
 - **WHEN** the scheduler restarts and an interrupted job has used all its attempts

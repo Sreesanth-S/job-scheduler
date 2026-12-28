@@ -29,6 +29,18 @@ The first templates:
 
 **Create every job field from the architecture now.** Fields such as `node` and `predicted_runtime_s` start empty. This avoids a migration in each of the next few changes, and the fields are already agreed.
 
+**The database checks the same limits as the API.** It is a safety net if a bug gets past validation.
+
+| Topic | Choice | Why |
+|---|---|---|
+| `status`, `priority` | Text with a check constraint | Easier to change in a migration than a PostgreSQL enum |
+| CPU, memory, `attempts` | Check constraints: the CPU and memory limits in the architecture, and `attempts` never below 0 | A wrong value fails loudly instead of being stored |
+| Required fields | `NOT NULL`, unless the architecture says "or null" | The same reason |
+| Times | `timestamptz`, in UTC | Avoids time zone mistakes |
+| `params` | `jsonb` | Its shape depends on the template |
+| Index | One on `created_at, id` | Serves the job list. At a few thousand jobs, add others only when a query is slow |
+| Migrations | One per change where possible. Never edit one that is merged | Everyone's database stays the same |
+
 **Jobs record `submitted_by`, which stays empty until login exists.** Adding it now avoids changing the contract later. The API sets it, and a request that tries to set it is rejected.
 
 **UUIDs for job ids.** Sequential numbers would reveal how many jobs exist and are easy to guess.

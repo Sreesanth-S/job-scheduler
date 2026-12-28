@@ -136,7 +136,7 @@ Use the words in `docs/architecture.md`: job, node, template, strategy, attempt.
 
 **When to write the test first**
 
-The steps are in `AGENTS.md`.
+The steps are in `AGENTS.md`, including which work needs the failing test in its own commit.
 
 | Work | Test first? |
 |---|---|
