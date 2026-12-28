@@ -37,6 +37,7 @@ If a job's group is new, `median-driven` uses the median of all past jobs.
 | Jobs per run | 1,000 |
 | Job types | `balanced`, and `long-tail` with a few very long jobs |
 | Load | 40%, 55%, 70% and 90% (see below) |
+| Warm-up | The first 10% of jobs run but are not measured (see below) |
 | Priority | All NORMAL, so that priority does not hide the effect of the strategy |
 | Seeds | At least 10 for each combination |
 
@@ -45,6 +46,14 @@ That is 5 strategies x 2 job types x 4 loads x 10 seeds = 400 runs.
 **Load** is the work requested divided by what the nodes could do during the arrival period. Work it out for CPU and for memory, and use the larger. The seed chooses the jobs and their random arrival times, which are then scaled to reach the load.
 
 **Expect the cluster to be full well below 100%.** A job that does not fit blocks those behind it, so some capacity stays unused. In a rough trial with made-up jobs, the limit was about 70 to 75%. Check the four loads on tuning data, so that they cover quiet, busy, nearly full and overloaded. Fix them before the final runs.
+
+**Report overload separately.** Above the point where the cluster is full, the queue keeps growing, so wait time depends on how long the run is. Never average the 90% runs with the others. Report them in their own table, and say that they show behaviour under overload for a run of this length.
+
+**Leave out the warm-up.** The cluster starts empty, so the first jobs wait less than usual. Every job still runs, but wait time, turnaround and slowdown use only jobs after the first 10% by submission. Every strategy leaves out the same jobs. Check on tuning data that 10% is enough.
+
+**Check the run length.** On tuning data, compare runs of 1,000 and 5,000 jobs at 70% load. If the strategies rank differently, use the longer run.
+
+The reasons for these three rules are in paper 6 of [literature.md](literature.md).
 
 ## Data
 
@@ -57,7 +66,7 @@ Split by submission time, never at random. A random split lets the model learn f
 | Test | Newest 15% | Final runs only |
 
 - Scale CPU and memory to our job limits by one documented rule. Report how many jobs were removed and why.
-- Record the dataset's source, version and licence.
+- Record the dataset's source, version and licence in [dataset.md](dataset.md).
 
 ## Measures
 
@@ -84,7 +93,7 @@ Split by submission time, never at random. A random split lets the model learn f
 
 ## File formats
 
-These are the contract between the simulator, the ML code and the results page. Change them only through an OpenSpec change.
+These are the contract between the simulator, the ML code and the result charts. Change them only through an OpenSpec change.
 
 **Workload:** CSV, one row per job, sorted by `submit_time_s`, then `job_id`.
 
@@ -106,6 +115,7 @@ strategies: [fifo, round-robin, median-driven, ml-driven, true-runtime]
 nodes: { count: 3, cpu_millicores: 4000, memory_mb: 8192 }
 workload:
   jobs: 1000
+  warmup_fraction: 0.10
   job_types: [balanced, long-tail]
   loads: [0.40, 0.55, 0.70, 0.90]
 seeds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -120,4 +130,4 @@ Commit the results used in the report. Keep larger per-job files out of Git.
 
 ## Charts
 
-Use the strategy colours in `docs/design-system.md`. `add-results-page` must add a fifth colour for `median-driven`. Show confidence intervals on every comparison chart.
+Use the strategy colours in `docs/design-system.md`. `add-result-charts` must add a fifth colour for `median-driven`. Show confidence intervals on every comparison chart.

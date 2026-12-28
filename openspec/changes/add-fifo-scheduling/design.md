@@ -47,6 +47,10 @@ Saving before starting means that a crash in between leaves a SCHEDULED job, whi
 
 **Nodes come from configuration.** At startup the scheduler copies them into the `nodes` table so that the API can read them. The default is three READY nodes named `node-1` to `node-3`, each with 4000 millicores and 8192 MB.
 
+**`jobs.node` is plain text, not a foreign key.** Nodes are reloaded from configuration at every start, so removing a node must not break the history of old jobs.
+
+**A job that returns to the queue loses its `started_at` but keeps `node`.** `started_at` then always belongs to the latest attempt, and `node` stays the latest node, as the architecture says. Wait time therefore runs from the first submission to the last start. We keep no record of earlier attempts. If the demo needs one, `add-worker-failure-recovery` can add a `job_attempts` table.
+
 **`GET /nodes` returns capacity and usage together.** The web app then needs one request. It has no paging, because there are only a few nodes.
 
 ```json

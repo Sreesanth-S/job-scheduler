@@ -2,6 +2,8 @@
 
 Work test first, as described in `AGENTS.md`. "Verify tests cover" means tests that were seen to fail before the code was written.
 
+**Build order: first a thin slice, then the rest.** By January 2, a `quick-test` job should go from the form to the database to the job list. That needs tasks 1.1 to 1.3, 2.1 to 2.3 and 3.1 to 3.3, plus the simplest working version of 2.4, 2.5, 3.4, 3.5 and 4.1. Then finish validation, paging, error states and the remaining tasks. Tick a task only when its whole check passes.
+
 ## 1. Repository setup (Backend and DevOps)
 
 - [ ] 1.1 Create the folders that groups 1 and 2 need and `.env.example`, and extend `.gitignore` if needed; verify a test `.env` file does not appear in `git status`
@@ -11,7 +13,7 @@ Work test first, as described in `AGENTS.md`. "Verify tests cover" means tests t
 ## 2. API (Backend and DevOps)
 
 - [ ] 2.1 Review `apps/api/openapi.json` with Frontend and correct it if needed; verify both approve it in a pull request
-- [ ] 2.2 Add the `jobs` table and first migration; verify it applies to an empty database and can be rolled back
+- [ ] 2.2 Add the `jobs` table and first migration; verify it applies to an empty database and can be rolled back, and a test shows the database rejects an unknown status and an out-of-range CPU value
 - [ ] 2.3 Add the templates file and `GET /templates`; verify a test covers the template scenario
 - [ ] 2.4 Add `POST /jobs` with validation; verify tests cover every submit and reject scenario
 - [ ] 2.5 Add `GET /jobs` and `GET /jobs/{id}`; verify tests cover paging, order, a found job and a missing job

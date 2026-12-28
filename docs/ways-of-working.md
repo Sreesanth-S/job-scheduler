@@ -10,6 +10,8 @@ How a small product team works, reduced to what helps three developers and a rem
 | Area owner | Each developer | How their area is built |
 | Reviewer | Another developer | Whether the code is ready to merge |
 
+**Approvals must not block work.** The team lead answers a proposal within 24 hours. After that, the backup approver decides. The backup is Backend and DevOps, or AI when the proposal is from Backend and DevOps. The team lead can name someone else.
+
 If two people disagree, the area owner decides. If it changes scope or a date, the team lead decides.
 
 ## Task board
@@ -37,7 +39,7 @@ Demonstrate the running system, not slides. If you are stuck for more than two h
 - Keep a pull request under about 400 changed lines, not counting generated files.
 - Check in this order: does it match the spec, is it correct, is it tested, is it easy to read.
 - Mark each comment **must fix** or **suggestion**.
-- Read the tests before the code. Each scenario needs one, and its commit should come before the code that passes it.
+- Read the tests before the code. Each scenario needs one. For the work listed in step 2 of `AGENTS.md`, its commit comes before the code that passes it.
 
 **AI review first.** Before asking a teammate, the author opens a new AI session, so that it does not defend its own code, and asks:
 
@@ -72,8 +74,8 @@ Tag `main` at each milestone and write three to five lines on what changed.
 
 ## Decisions
 
-Record technical decisions in the change's `design.md`, and project decisions in `docs/brief.md`. A decision made only in chat does not count.
+Record technical decisions in the change's `design.md`, and project decisions in `docs/brief.md`. A decision made only in chat does not count. Every open decision has a date and a default, and the default applies when the date passes.
 
 ## What we skip on purpose
 
-Story points, sprint reports, separate staging servers, long-lived branches and on-call duty. They solve problems that larger teams have. Review this page at the January 10 checkpoint and remove anything that is not helping.
+Story points, sprint reports, separate staging servers, long-lived branches and on-call duty. They solve problems that larger teams have. Add no more process documents before the January 10 checkpoint. Review this page then and remove anything that is not helping.
