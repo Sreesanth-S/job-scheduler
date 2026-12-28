@@ -130,4 +130,4 @@ Commit the results used in the report. Keep larger per-job files out of Git.
 
 ## Charts
 
-Use the strategy colours in `docs/design-system.md`. `add-result-charts` must add a fifth colour for `median-driven`. Show confidence intervals on every comparison chart.
+Made with Matplotlib from `summary.csv`. Use the strategy colours in `docs/design-system.md`. `add-result-charts` must add a fifth colour for `median-driven`. Show confidence intervals on every comparison chart.

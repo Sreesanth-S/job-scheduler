@@ -1,4 +1,7 @@
-/openspec/              @Sreesanth-S
+# Who must approve changes to the files that everyone depends on.
+# To let the backup approver approve too, add their username after @Sreesanth-S
+# on each line. They need write access to the repository.
+/openspec/              @Sreesanth-S @sabreen1122 @MugeshRajV @NIVETHITHARAJESWARI
 /docs/brief.md          @Sreesanth-S
-/docs/architecture.md   @Sreesanth-S
-/apps/api/openapi.json  @Sreesanth-S
+/docs/architecture.md   @Sreesanth-S @MugeshRajV @NIVETHITHARAJESWARI
+/apps/api/openapi.json  @Sreesanth-S @sabreen1122 @MugeshRajV

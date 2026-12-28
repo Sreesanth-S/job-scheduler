@@ -37,7 +37,7 @@ gantt
 | Jan 9 | Node, times and failure reason on the job page, and the nodes page (`add-fifo-scheduling` 3.1, 3.2) | Both update without a reload |
 | **Jan 10** | Extend the browser test to wait for Succeeded (4.1) | **The checkpoint is met** |
 | Jan 20 | Cancel button and confirmation, in `add-job-cancellation` | A job can be cancelled from its page |
-| Jan 20 | Write the `add-result-charts` proposal with AI, including the chart library | Approved |
+| Jan 20 | Write the `add-result-charts` proposal with AI: which Matplotlib charts, and what they show | Approved |
 | Jan 31 | Build `add-result-charts` | One command turns `summary.csv` into charts with confidence intervals |
 | Feb 5 | Walk through the whole demo and fix what is confusing, using the approved screens | The demo runs from start to end without explanation |
 | Feb 8 | Make the final charts from the final runs | They are ready for the report |
@@ -55,7 +55,7 @@ You have some room from January 11 to 20. Use it first for bugs, keyboard use an
 | Backend and AI need | GitHub Actions | Jan 5 at the latest |
 | Everyone needs | Charts for the report | Feb 8 |
 
-You review Backend's pull requests, unless decision 4 says otherwise.
+You review Backend's pull requests. AI reviews yours.
 
 ## If you fall behind
 
@@ -63,4 +63,4 @@ You review Backend's pull requests, unless decision 4 says otherwise.
 2. Checkpoint at risk: finish the job page before the nodes page.
 3. Charts late: make only the main one, which is mean wait time by strategy at each load.
 
-Do not start `add-results-page` or login screens before the core is complete.
+Do not start `add-results-page` before the core is complete.

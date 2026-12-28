@@ -36,7 +36,7 @@ gantt
 | Jan 2 | Agree the job, node and placement types with Backend (`add-fifo-scheduling` 1.1) | Both approve them in a pull request |
 | Jan 7 | Finish FIFO, placement and the random-queue test (1.2 to 1.5) | Coverage is at least 90%, and Backend can use the package |
 | Jan 7 | Write the `add-simulator` proposal | Approved |
-| Jan 10 | Help with the checkpoint (4.2). Write the programs behind `batch-report` and `model-training`, if decision 8 goes that way | The checkpoint is met |
+| Jan 10 | Help with the checkpoint (4.2). Write the programs behind `batch-report` and `model-training`. Keep them small; they are only for the demo | The checkpoint is met |
 | Jan 14 | Build `add-simulator`, with warm-up and the result files | The same seed gives the same result twice |
 | Jan 16 | `add-round-robin` | It runs in the simulator and the live scheduler |
 | Jan 20 | `add-reference-strategies` | **First results:** four strategies compared on tuning data |
@@ -55,7 +55,7 @@ gantt
 | Backend needs | The core types, then FIFO | Jan 2, Jan 7 |
 | Frontend needs | A sample `summary.csv`, for the charts | Jan 20 |
 
-You review Frontend's pull requests, unless decision 4 says otherwise.
+You review Frontend's pull requests. Backend reviews yours.
 
 ## If you fall behind
 

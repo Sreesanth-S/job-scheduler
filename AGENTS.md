@@ -10,6 +10,7 @@ Before any work, read `docs/brief.md`, `docs/architecture.md` and `docs/conventi
 | Web | React, TypeScript, Vite, Vitest, ESLint, Prettier, openapi-typescript, CSS variables with CSS Modules |
 | Data | PostgreSQL |
 | ML | scikit-learn, pandas |
+| Result charts | Matplotlib |
 | Infrastructure | Docker Compose, kind, GitHub Actions, Prometheus |
 
 Ask before adding any other dependency.
@@ -64,6 +65,7 @@ Write the test before the code, one scenario at a time:
 ## Safety
 
 - Work only inside this repository.
+- The repository is public. Never commit personal details, private documents or datasets.
 - Never read, print or copy `.env` files, keys or passwords. Use `.env.example` to learn which settings exist.
 - Never force push, rewrite shared history, or discard someone's uncommitted work.
 - Ask before deleting files outside the task, dropping or resetting a database, or removing Docker volumes or clusters.
