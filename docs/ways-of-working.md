@@ -10,7 +10,7 @@ How a small product team works, reduced to what helps three developers and a rem
 | Area owner | Each developer | How their area is built |
 | Reviewer | Another developer | Whether the code is ready to merge |
 
-**Approvals must not block work.** The team lead answers a proposal within 24 hours. After that, the backup approver decides. The backup is Backend and DevOps, or AI when the proposal is from Backend and DevOps. The team lead can name someone else.
+**Approvals must not block work.** The team lead answers a proposal within 24 hours. After that, the backup approver decides. The backup is Backend and DevOps, or AI when the proposal is from Backend and DevOps.
 
 If two people disagree, the area owner decides. If it changes scope or a date, the team lead decides.
 
@@ -35,6 +35,7 @@ Demonstrate the running system, not slides. If you are stuck for more than two h
 
 ## Reviews
 
+- Backend and DevOps reviews AI, AI reviews Frontend, and Frontend reviews Backend and DevOps.
 - Review within one working day. Reviews come before new work.
 - Keep a pull request under about 400 changed lines, not counting generated files.
 - Check in this order: does it match the spec, is it correct, is it tested, is it easy to read.

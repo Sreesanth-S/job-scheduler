@@ -23,26 +23,25 @@ A final-year project. Users submit compute jobs, and the platform decides which 
 
 ## Who owns what
 
-| Member | Name | Owns | Roadmap |
+| Role | GitHub username | Owns | Roadmap |
 |---|---|---|---|
-| AI | _add name_ | `packages/scheduler_core`, `simulation`, `ml`, `docs/experiments.md`, `docs/dataset.md` | [ai.md](docs/roadmap/ai.md) |
-| Backend and DevOps | _add name_ | `apps/api`, `services/scheduler`, `packages/db`, `infra` | [backend-devops.md](docs/roadmap/backend-devops.md) |
-| Frontend | _add name_ | `apps/web`, `docs/design-system.md`, `docs/screens.md`, browser tests, GitHub Actions, result charts | [frontend.md](docs/roadmap/frontend.md) |
-| Team lead | _add name_ | Scope, proposal approval, project guide, `docs/literature.md`, report, demo | The table below |
+| AI | To be added | `packages/scheduler_core`, `simulation`, `ml`, `docs/experiments.md`, `docs/dataset.md` | [ai.md](docs/roadmap/ai.md) |
+| Backend and DevOps | To be added | `apps/api`, `services/scheduler`, `packages/db`, `infra` | [backend-devops.md](docs/roadmap/backend-devops.md) |
+| Frontend | To be added | `apps/web`, `docs/design-system.md`, `docs/screens.md`, browser tests, GitHub Actions, result charts | [frontend.md](docs/roadmap/frontend.md) |
+| Team lead | `Sreesanth-S` | Scope, proposal approval, project guide, `docs/literature.md`, report, demo | The table below |
 
 ## Do this now
 
 | By | Who | What | Finished when |
 |---|---|---|---|
 | Done | Team lead | Run `openspec init --scope project` and push to GitHub | - |
-| Dec 29 | Team lead | Decide whether the repository is public or private (decision 5), then share it | Everyone can clone it |
+| Dec 29 | Team lead | Make sure the repository is public, protect `main` so that changes need a pull request, add usernames to the table above and to `.github/CODEOWNERS`, then share the link | Everyone can clone it and open a pull request |
 | Dec 29 | Everyone | Do the one-time setup below. Read files 1 to 5 above and your own roadmap. Frontend also reads files 6 to 8, Backend reads file 8, and AI reads files 9 and 10 | You can explain the job states and your own area |
 | Dec 29 | Everyone | Read `add-job-submission` and raise questions; the team lead approves it the same day | Approval is written on GitHub |
 | Dec 30 | Team lead | Ask the project guide to approve the scope in `docs/brief.md`, including what became optional | Decision 1 is recorded |
 | Dec 30 | Backend and DevOps, Frontend | Repository setup, the web app shell and the contract review (tasks 1.1 to 1.3, 2.1 and 3.1) | Their checks pass |
 | Dec 30 | Everyone | Review `add-fifo-scheduling`; the team lead approves it, so that AI can start the scheduler core | Approval is written on GitHub |
 | Dec 31 | AI | Choose the dataset (decision 2) | The choice is in `docs/dataset.md` |
-| Dec 31 | Team lead | Settle decisions 4 and 6 | Recorded in the brief |
 | **Jan 2** | Backend and DevOps, Frontend | **First slice:** a `quick-test` job goes from the form to the database to the list | You can show it running |
 
 Update this table when a step is finished.
@@ -59,10 +58,14 @@ Update this table when a step is finished.
    `uv tool install pre-commit`
    `pre-commit install`
 7. Test them: create a file named `.env`, run `git add -f .env`, then `git commit -m "test"`. The commit should be blocked. Then run `git reset .env` and delete the file.
+   The output must show `block .env files` as Failed. On `main`, another check also blocks the commit, so a blocked commit alone does not prove that this one works.
+8. Post "setup done" in the team group, with a screenshot of step 7.
+
+The repository is public. Never commit passwords, keys, private documents or the dataset.
 
 How to install and add packages is in [docs/conventions.md](docs/conventions.md#packages).
 
-Do not edit the files in `.agents/skills/`. OpenSpec overwrites them. Team rules belong in `AGENTS.md`.
+Do not edit the files in `.agents/skills/` or `.claude/skills/`. OpenSpec overwrites them. Team rules belong in `AGENTS.md`.
 
 If your tool does not read `AGENTS.md` by itself, tell it to read that file at the start of each session. For Claude Code, `CLAUDE.md` already does this.
 
@@ -107,10 +110,10 @@ These are the official dates. The roadmaps for each person show the same work in
 **To settle in later changes:**
 
 - `add-reference-strategies` defines the ordering formula and waiting-time adjustment that `median-driven`, `true-runtime` and `ml-driven` share.
-- `add-result-charts` chooses the chart library. It is a new dependency, so ask first.
+- `add-result-charts` draws the charts with Matplotlib. It decides which charts we make and what they look like.
 - `add-runtime-prediction` defines the predictor's inputs and output, when it runs, and what happens when there is no trained model.
 - `add-kubernetes-execution` adds the real programs and container images behind the job templates.
 
-If the January 10 checkpoint is missed, reduce Kubernetes to a minimal demo and protect the simulator and benchmarks.
+If the January 10 checkpoint is missed, fix it before any other platform work, and protect the simulator and benchmarks. If Kubernetes is not stable by January 31, show recovery with the local executor, and show Kubernetes only in the backup video.
 
 Only the first two changes are written. Write each later one shortly before it is needed, when we know more.

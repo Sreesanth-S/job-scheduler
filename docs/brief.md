@@ -74,6 +74,17 @@ Describe the result as "production-inspired", not "production-ready".
 - Every user can see every job. Each job records who submitted it.
 - The team lead owns the report and the demo.
 
+Decided on December 29:
+
+- **Repository:** public. It gives us branch protection without a paid plan. Everything in it, including its history, can be read by anyone.
+- **Code review:** Backend and DevOps reviews AI, AI reviews Frontend, Frontend reviews Backend and DevOps.
+- **Backup approver for proposals:** Backend and DevOps, or AI when the proposal is from Backend and DevOps.
+- **Demo laptop:** the one with 32 GB of RAM. It is enough to plan for one control-plane node and three workers.
+- **Job programs:** AI writes the small programs behind `batch-report` and `model-training`. Backend and DevOps packages them.
+- **Login:** not built, unless time remains after everything else.
+- **Result charts:** made with Matplotlib.
+- **Retries in the demo:** we show the attempt count and the latest node, not a history of earlier attempts.
+
 ## Report and demo
 
 Owner: team lead. Each developer writes the section on their own area.
@@ -94,11 +105,5 @@ If a decision is not made by its date, the default applies and work continues. T
 |---|---|---|---|---|
 | 1 | Does the project guide approve this scope, including Kubernetes as the demo only, and login, metrics and the results page as optional? | Team lead | Dec 30 (was Dec 26) | None. Continue with the first two changes, which every version of the scope needs |
 | 2 | Which dataset do we use? See [dataset.md](dataset.md). | AI | Dec 31 | A synthetic workload whose rules we document |
-| 3 | How much RAM does the demo laptop have? A four-node local cluster plus our services is tight on 8 GB; plan for 16 GB. | Backend and DevOps | Dec 31 | Assume 8 GB. Measure it in the Kubernetes trial before relying on three workers |
-| 4 | Who reviews code for each area? | Team lead | Dec 31 | Backend and DevOps reviews AI, AI reviews Frontend, Frontend reviews Backend and DevOps |
-| 5 | Is the repository public, or private with a plan that includes branch protection? | Team lead | Before sharing | Private |
-| 6 | What does the college allow for AI use, and how must we declare it? | Team lead | Dec 31 | Keep a list of where we used AI, and declare all of it |
-| 7 | Who builds the login API: team lead, or Backend and DevOps? | Team lead | Only if login is built | Login is not built |
-| 8 | Who writes the real programs behind `batch-report` and `model-training`? | Team lead | Jan 10 | AI writes them, Backend and DevOps packages them |
 
 **Note on decision 2:** a model trained on a public trace cannot predict our own job templates, because the jobs are different. Use the trace for the simulator benchmarks. For the live demo, train a second model on runs of our own templates.
